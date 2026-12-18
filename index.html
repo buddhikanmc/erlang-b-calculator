@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09264d">
+  <meta name="description" content="SLT-MOBITEL Erlang B traffic and channel calculator.">
+  <title>Erlang B Calculator v3 | SLT-MOBITEL</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hero-inner">
+      <a class="brand" href="https://www.slt.lk/home" target="_blank" rel="noopener noreferrer" aria-label="SLT-MOBITEL website">
+        <img src="assets/logo.png" alt="SLT-MOBITEL — The Connection" class="brand-logo" width="162" height="61">
+      </a>
+      <div class="hero-text">
+        <h1>Erlang B Calculator</h1>
+        <p>Find the minimum number of channels needed to meet your target Grade of Service (GoS) in seconds.</p>
+      </div>
+      <ul class="hero-badges" aria-label="Highlights">
+        <li><span class="status-dot"></span> Erlang B model</li>
+        <li>Up to 200,000 Erlangs</li>
+        <li>Runs in your browser</li>
+      </ul>
+    </div>
+    <div class="brand-stripe"><span></span><span></span><span></span></div>
+  </header>
+
+  <main class="page-shell">
+    <nav class="tabs" aria-label="Calculator modes" role="tablist">
+      <button class="tab active" type="button" role="tab" data-tab="single" aria-selected="true" aria-controls="single-panel">
+        <span class="tab-icon" aria-hidden="true">⌁</span> Single calculation
+      </button>
+      <button class="tab" type="button" role="tab" data-tab="batch" aria-selected="false" aria-controls="batch-panel">
+        <span class="tab-icon" aria-hidden="true">▦</span> Excel batch mode <span class="tab-count">4 values</span>
+      </button>
+    </nav>
+
+    <section id="single-panel" class="panel" role="tabpanel">
+      <div class="panel-heading">
+        <h2>Single calculation</h2>
+        <p>Enter the offered traffic and target GoS, then press calculate.</p>
+      </div>
+      <form id="single-form" novalidate>
+        <div class="input-grid">
+          <label class="field">
+            <span class="field-label">Offered traffic</span>
+            <div class="input-wrap">
+              <input id="traffic" type="number" min="1" max="200000" step="any" placeholder="e.g. 250" inputmode="decimal" required>
+              <span class="unit">Erlangs</span>
+            </div>
+            <span class="field-help">Enter offered traffic from 1 to 200,000 Erlangs.</span>
+          </label>
+          <div class="field">
+            <label class="field-label" for="gos">Target Grade of Service</label>
+            <div class="input-wrap">
+              <input id="gos" type="number" min="0.000001" max="99.999999" step="any" placeholder="e.g. 1" inputmode="decimal" required>
+              <span class="unit">%</span>
+            </div>
+            <div class="chips" role="group" aria-label="Common GoS values">
+              <span class="chips-label">Quick pick:</span>
+              <button type="button" class="chip" data-gos="0.1">0.1%</button>
+              <button type="button" class="chip" data-gos="0.5">0.5%</button>
+              <button type="button" class="chip" data-gos="1">1%</button>
+              <button type="button" class="chip" data-gos="2">2%</button>
+              <button type="button" class="chip" data-gos="5">5%</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><span class="button-icon">∑</span> Calculate required channels</button>
+          <button class="btn btn-quiet" type="button" id="single-reset">Reset</button>
+        </div>
+        <p id="single-error" class="error-message" role="alert" aria-live="polite"></p>
+      </form>
+
+      <div id="single-result" class="result-card" aria-live="polite">
+        <div class="result-topline">
+          <span class="result-caption">REQUIRED NUMBER OF CHANNELS</span>
+          <span class="verified-tag" id="single-verified" hidden><span>✓</span> Verified</span>
+        </div>
+        <div class="result-number" id="single-channels">—</div>
+        <div class="result-subtitle" id="single-summary">Enter offered traffic and target GoS, then calculate.</div>
+        <div class="result-details" id="single-details" hidden></div>
+        <div class="result-actions">
+          <button class="btn btn-copy" id="copy-single" type="button" disabled>Copy channel value</button>
+          <span id="single-copy-status" class="copy-status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="batch-panel" class="panel" role="tabpanel" hidden>
+      <div class="panel-heading">
+        <h2>Excel batch calculation</h2>
+        <p>Paste up to four offered-traffic values copied from Excel.</p>
+      </div>
+      <div class="batch-layout">
+        <div class="batch-input-area">
+          <label class="field" for="batch-traffic">
+            <span class="field-label">Offered traffic values</span>
+            <textarea id="batch-traffic" rows="5" spellcheck="false" placeholder="Paste values from Excel, for example:&#10;200&#9;250&#9;300&#9;350&#10;&#10;Or paste one value per line."></textarea>
+            <span class="field-help">Accepts horizontal or vertical Excel paste (tab/newline separated). Maximum: 4 values.</span>
+          </label>
+          <div class="field gos-batch-field">
+            <label class="field-label" for="batch-gos">Target Grade of Service</label>
+            <div class="input-wrap">
+              <input id="batch-gos" type="number" min="0.000001" max="99.999999" step="any" value="1" inputmode="decimal">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="button" id="calculate-batch"><span class="button-icon">∑</span> Calculate all values</button>
+            <button class="btn btn-quiet" type="button" id="batch-clear">Clear</button>
+          </div>
+          <p id="batch-error" class="error-message" role="alert" aria-live="polite"></p>
+        </div>
+        <aside class="batch-side-note">
+          <div class="excel-icon" aria-hidden="true">X</div>
+          <h3>Excel-friendly</h3>
+          <p>Results are tab-separated (TSV), ready to paste directly into Excel.</p>
+          <div class="mini-spec"><span>Input</span><strong>Up to 4 traffic values</strong></div>
+          <div class="mini-spec"><span>GoS</span><strong>One target for the batch</strong></div>
+          <div class="mini-spec"><span>Output</span><strong>Copy / paste into Excel</strong></div>
+        </aside>
+      </div>
+
+      <div id="batch-results-wrap" class="batch-results-wrap" hidden>
+        <div class="table-heading">
+          <div><h3>Calculation results</h3><p id="batch-count"></p></div>
+          <span class="verified-tag"><span>✓</span> Minimum channels verified</span>
+        </div>
+        <div class="table-scroll">
+          <table class="horizontal-results">
+            <thead><tr><th>Result</th><th>Value 1</th><th>Value 2</th><th>Value 3</th><th>Value 4</th></tr></thead>
+            <tbody id="batch-table-body"></tbody>
+          </table>
+        </div>
+        <div class="batch-copy-actions">
+          <button class="btn btn-copy" id="copy-batch-channels" type="button">Copy channels (one Excel row)</button>
+          <button class="btn btn-outline" id="copy-batch-full" type="button">Copy full results (TSV)</button>
+          <span id="batch-copy-status" class="copy-status" role="status"></span>
+        </div>
+        <p class="table-footnote">“Copy channels” copies only the required channel numbers in the same order as your input. “Copy full results” includes column headings and all calculated values.</p>
+      </div>
+    </section>
+
+    <section class="info-strip">
+      <div class="info-icon">i</div>
+      <div><strong>Calculation method</strong><p>Uses a numerically stable Erlang B recurrence to calculate blocking probability and identify the minimum channel count that satisfies the requested GoS. The result is checked against the previous channel count.</p></div>
+    </section>
+    <footer class="footer">
+      <span>Maximum supported traffic: <strong>200,000 Erlangs</strong></span>
+    </footer>
+  </main>
+  <script src="assets/app.js"></script>
+</body>
+</html>
